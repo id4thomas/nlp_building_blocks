@@ -1,0 +1,17 @@
+backend: openai-chat
+base-url: http://localhost:8000
+endpoint: /v1/chat/completions
+
+model: gemma-4-26B-A4B-it
+tokenizer: /home/muhayu/models/llm/weights/gemma-4-26B-A4B-it
+
+dataset-name: random
+num-prompts: 100
+input-len: 4096
+output-len: 1024
+
+max-concurrency: 8
+request-rate: inf
+
+env:
+  OPENAI_API_KEY: sk-123

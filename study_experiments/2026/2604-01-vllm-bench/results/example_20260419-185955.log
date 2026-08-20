@@ -1,0 +1,4 @@
+  File "<string>", line 1
+    mkdir -p /tmp/bench-results && exec python3 bench_serve.py configs/example.yaml
+                                 ^
+SyntaxError: invalid syntax
