@@ -277,3 +277,82 @@ sync   0.165s  누적 체크포인트 수=100
 
 
 ### 3-2. Store
+서로 다른 thread간 정보를 공통적으로 조회
+- Context를 통해 조회 맥락 구분 (ex. 사용자)
+
+**Tool에서 Store 접근 방법**
+```
+from langgraph.store.base import BaseStore
+from langgraph.checkpoint.memory import InMemorySaver
+from langchain.tools import ToolRuntime
+
+@dataclass
+class Context:
+    ...
+
+# 1. store 파라미터로 제공
+@tool
+def sometool(..., runtime: ToolRuntime[Context, Any]):
+    store=runtime.store
+    store.search(...)
+
+memory_store = InMemoryStore()
+agent = create_agent(... store=memory_store)
+
+# 2. context로 제공
+@dataclass
+class Context:
+    ...
+    store1: BaseStore
+    store2: BaseStore
+
+@tool
+def sometool(..., runtime: ToolRuntime[Context, Any]):
+    store=runtime.store
+    store.search(...)
+
+memory_store = InMemoryStore()
+agent = create_agent(... context=Context(store1=...))
+```
+
+**Store 사용 예시 (get, search)**
+```
+store = InMemoryStore()
+
+# store.put(namespace, key, value, index=None, *, ttl=None)
+store.put(("users", "kim", "preferences"), "coffee", {"text": "아메리카노를 좋아함"})
+store.put(("users", "kim", "preferences"), "lang", {"text": "한국어로 답변 선호"})
+store.put(("users", "park", "preferences"), "coffee", {"text": "라떼를 좋아함"})
+
+
+# get: key 기반 조회
+print(store.get(("users", "kim", "preferences"), "coffee").value)
+# {'text': '아메리카노를 좋아함'}
+
+# search: namespace prefix (일부)로 검색
+for item in store.search(("users", "kim")):
+    print(item.namespace, item.key, item.value)
+
+->
+('users', 'kim', 'preferences') coffee {'text': '아메리카노를 좋아함'}
+('users', 'kim', 'preferences') lang {'text': '한국어로 답변 선호'}
+```
+
+**Semantic 검색**
+```
+from langchain_core.embeddings import Embeddings
+
+store = InMemoryStore(
+    index={
+        "embed": ToyEmbeddings(),
+        "dims": DIMS,
+        "fields": ["text"]
+    }
+)
+
+# search
+result = store.search(namespace, query="아메리카노 마시고 싶다", limit=2)
+for item in result:
+    print(item.score) ## score
+    print(item.value) ## value
+```
