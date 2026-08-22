@@ -5,7 +5,7 @@ LangGraph (LangChain) 쪽 기능들을 테스트 한다
 | --- | --- | --- |
 | HITL (Human in the Loop) Middleware | `HumanInTheLoopMiddleware`를 통해 사람 선택 반영 | [1-hitl-middleware](./1-hitl-middleware.ipynb) |
 | Interrupt & Resume | `interrupt`, `Command(resume=...)`로 직접 HITL 구현 | [2-interrupt-resume](./2-interrupt-resume.ipynb) |
-
+| Persistence | `Checkpointer (Saver)`와 `Store` 구현체로 영속성 테스트 | [3_1-persistence-checkpointer](./3_1-persistence-checkpointer.ipynb), [3_2-persistence-store](./3_2-persistence-store.ipynb) |
 
 ## 1. HITL (Human in the Loop) Middleware
 `HumanInTheLoopMiddleware`를 통해 사람고 상호작용
@@ -153,7 +153,7 @@ result = agent.invoke(
 **1개의 tool에서 N번 interrupt 하는 경우**
 - 각 단계에서 각각 interrupt된다
 - 매 interrupt마다 tool은 새로 시작되지만 앞에 답한 interrupt는 넘어간다
-    - 
+
 ```
 @tool
 def sometool(...):
@@ -180,3 +180,100 @@ result["__interrupt__"]
     )
 ]
 ```
+
+## 3. Persistence
+LangChain에서 persistence(영속성) 관련해서 2가지 시스템이 있음
+- **Checkpointer (Saver)**: **thread 단위의** 그래프 state를 저장하는 단기 메모리 (ex. InMemorySaver)
+    - Saver가 Checkpointer의 구현체
+- **Store**: 그래프 state 바깥의 데이터를 저장하는 장기, cross-thead 메모리 (ex. VectorStore)
+
+
+### 3-1. Checkpointer
+Checkpointer 사용을 통해 이어서 진행, time travel (특정 지점부터 다시)
+- Durability Mode: 체크포인트 저장 시점 옵션
+
+Durability Mode:
+| 모드 | 동작 | 용도 |
+| --- | --- | --- |
+| `"exit"` | 실행이 **끝날 때** 한 번만 저장 | 가장 빠름, 중간 장애 시 복구 불가 |
+| `"async"` | 다음 step 실행과 **병렬로** 저장 (기본값) | 일반적인 선택 |
+| `"sync"` | 매 step마다 저장 완료를 **기다림** | 가장 안전, 가장 느림 |
+
+
+**사용 예시**
+```
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
+
+checkpointer=InMemorySaver()
+# sqlite
+# checkpointer=SqliteSaver(sqlite3.connect("checkpoints.sqlite", check_same_thread=False))
+
+builder = StateGraph(...)
+...
+graph=builder.compile(checkpointer=checkpointer)
+
+
+## 실행
+### thread_id 단위로 체크포인트 저장
+config={"configurable": {"thread_id": "identifiable value"}}
+graph.invoke(state, config)
+```
+
+**Checkpoint 현재 state 조회**
+```
+snapshot = graph.get_state(
+    {"configurable": {"thread_id": "pipeline-1"}}
+)
+print(snapshot.values) ## state
+# {'steps': ['plan', 'act', 'review'], 'value': 17}
+```
+
+**특정 step부터 시작 (Time Travel)**
+```
+## 실행 history 조회
+history = graph.get_state_history(config)
+
+for h in history:
+    print(f"{h.config['configurable']['checkpoint_id'][-12:]}  next={str(h.next):<14} {h.values}")
+print(type(history), type(h))
+
+->
+3ea7fed308a1  next=()             {'steps': ['plan', 'act', 'review'], 'value': 17}
+6f496cf7d556  next=('review',)    {'steps': ['plan', 'act'], 'value': 20}
+4146f659bf0e  next=('act',)       {'steps': ['plan'], 'value': 2}
+2947154da278  next=('plan',)      {'steps': [], 'value': 1}
+40a9c444f028  next=('__start__',) {'steps': []}
+<class 'generator'> <class 'langgraph.types.StateSnapshot'>
+
+
+## 돌아갈 특정 지점 찾기
+def is_target(h) -> bool:
+    # print(h)
+    return h.next==("act",)
+
+history = graph.get_state_history(config)
+target = next(h for h in history if is_target(h))
+
+## 지점 부터 다시 실행
+print(target.config) ## checkpoint_id 포함
+# {'configurable': {'thread_id': 'pipeline-1', 'checkpoint_ns': '', 'checkpoint_id': '1f19e1f8-a2d5-63ad-8001-4146f659bf0e'}}
+
+output = graph.invoke(None, target.config)
+```
+
+**Durability Mode**
+```
+mode="exit" # "async", "sync", "exit
+graph.invoke(state, config, durability=mode)
+```
+
+시간 비교 예시
+```
+exit   0.028s  누적 체크포인트 수=20
+async  0.122s  누적 체크포인트 수=100
+sync   0.165s  누적 체크포인트 수=100
+```
+
+
+### 3-2. Store
