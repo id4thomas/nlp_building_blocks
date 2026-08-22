@@ -6,6 +6,7 @@ LangGraph (LangChain) 쪽 기능들을 테스트 한다
 | HITL (Human in the Loop) Middleware | `HumanInTheLoopMiddleware`를 통해 사람 선택 반영 | [1-hitl-middleware](./1-hitl-middleware.ipynb) |
 | Interrupt & Resume | `interrupt`, `Command(resume=...)`로 직접 HITL 구현 | [2-interrupt-resume](./2-interrupt-resume.ipynb) |
 | Persistence | `Checkpointer (Saver)`와 `Store` 구현체로 영속성 테스트 | [3_1-persistence-checkpointer](./3_1-persistence-checkpointer.ipynb), [3_2-persistence-store](./3_2-persistence-store.ipynb) |
+| Middleware | 실행 중간에 hook 걸어서 middleware 실행 | [4-middleware](./4-middleware.ipynb) |
 
 ## 1. HITL (Human in the Loop) Middleware
 `HumanInTheLoopMiddleware`를 통해 사람고 상호작용
@@ -355,4 +356,97 @@ result = store.search(namespace, query="아메리카노 마시고 싶다", limit
 for item in result:
     print(item.score) ## score
     print(item.value) ## value
+```
+
+## 4. Middleware
+Middleware: 에이전트/모델호출/툴 실행 전,후로 처리할 수 있는 지점 제공
+
+적용 순서
+```
+middleware=[MW1, MW2]  ← 등록 순서
+
+invoke
+  │
+  ▼
+before_agent      MW1 → MW2        (1회)
+  │
+  ├─◄──────────────────────┐  루프
+  ▼                        │
+before_model      MW1 → MW2
+  ▼
+wrap_model_call   MW1( MW2( LLM )MW2 )MW1
+  ▼
+after_model       MW2 → MW1
+  │
+  ├── tool 있음 ─▶ wrap_tool_call  MW1( MW2( tool )MW2 )MW1 ─┘
+  │
+  ▼ tool 없음
+after_agent       MW2 → MW1        (1회)
+  │
+  ▼
+결과
+
+```
+
+가능한 hook
+| 훅 | 시점 | 대표 용도 |
+| --- | --- | --- |
+| `before_agent` | 실행 시작 시 1회 | 초기 상태 세팅, 장기기억 로드 |
+| `before_model` | 모델 호출 전 매번 | 가드레일, 히스토리 정리, `jump_to` |
+| `wrap_model_call` | 모델 호출 감싸기 | 프롬프트/tool 동적 교체, 폴백, 재시도 |
+| `after_model` | 모델 응답 후 매번 | 출력 검증/후처리 |
+| `wrap_tool_call` | tool 실행 감싸기 | tool 재시도, 결과 가공, 차단 |
+| `after_agent` | 실행 종료 시 1회 | 로깅, 기억 저장 |
+
+
+**기본 문법**
+```python
+from langchain.agents.middleware import Runtime, ...
+
+# before_agent, after_agent, before_model, after_model
+@before_model(can_jump_to=["end"])
+def myfn(state: langchain.agents.middleware.AgentState, runtime: Runtime) -> dict:
+    ...
+
+# wrap_model_call
+@wrap_model_call
+def myfn(
+    request: langchain.agents.middleware.ModelRequest,
+    handler: Callable[[ModelRequest], ModelResponse] # 다음 단계
+) -> ModelResponse:
+    request = request.override(...)
+    return handler(request) # 다음단계 실행
+
+# wrap_tool_call
+@wrap_tool_call
+def retry_tool(
+    request: ToolCallRequest,
+    handler: Callable[[ToolCallRequest], ToolMessage | Command]
+) -> ToolMessage | Command:
+    for attempt in range(3):
+        try:
+            # calling the tool
+            return handler(request)
+        ...
+    return ToolMessage(
+        content="tool 호출이 계속 실패했습니다.",
+        tool_call_id=request.tool_call["id"],
+        status="error",
+    )
+```
+
+**Guardrail 스타일 예시**
+- `can_jump_to`: 그래프 구조 상 도달하지 못하는 곳 가기 가능
+```python
+@before_model(can_jump_to=["end"])
+def guardrail(state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
+    text = str(state["messages"][-1].content)
+    if any(word in text for word in BLOCKED):
+        print("[before_model] 차단 -> jump_to=end")
+        return {
+            "messages": [AIMessage("보안 정책상 답변할 수 없습니다.")],
+            "jump_to": "end",
+        }
+    return None
+
 ```
