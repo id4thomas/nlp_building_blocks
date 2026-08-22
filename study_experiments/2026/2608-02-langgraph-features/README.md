@@ -16,7 +16,7 @@ LangGraph (LangChain) 쪽 기능들을 테스트 한다
 - `interrupt_on`에 hitl을 적용할 tool 명칭별로 고려할 경우 선언
     - ex. `"mytool": {"allowed_decisions": ["approve", "reject"]}`
 - 가능한 옵션은 `["approve", "edit", "reject", "respond"]`으로 정해져 있음
-```
+```python
 from langchain.agents.middleware import HumanInTheLoopMiddleware
 
 agent = create_agent(
@@ -42,7 +42,7 @@ agent = create_agent(
     - tool의 파라미터들은 무시됨
 
 `edit` 예시
-```
+```python
 # edit 적용
 result = agent.invoke(
     Command(
@@ -63,7 +63,7 @@ result = agent.invoke(
 ```
 
 `respond` 예시
-```
+```python
 result = agent.invoke(
     Command(
         resume={
@@ -118,7 +118,7 @@ Middleware가 아닌 interrupt, resume으로 HITL을 달성
 
 **interrupt 하는 tool**
 - interrupt의 key, value는 tool의 args와 같지 않아도 된다
-```
+```python
 from langgraph.types import interrupt
 
 @tool
@@ -129,7 +129,7 @@ def mytool(...):
 ```
 
 **agent.invoke시 result**
-```
+```python
 # __interrupt__에 interrupt에서 넘긴 key, value가 있음
 result["__interrupt__"]
 ->
@@ -142,7 +142,7 @@ result["__interrupt__"]
 ```
 
 **유저 피드백을 전달하는 방법**
-```
+```python
 result = agent.invoke(
     Command(resume=전달할데이터),
     {"configurable": {"thread_id": resume위한구분값}}
@@ -154,7 +154,7 @@ result = agent.invoke(
 - 각 단계에서 각각 interrupt된다
 - 매 interrupt마다 tool은 새로 시작되지만 앞에 답한 interrupt는 넘어간다
 
-```
+```python
 @tool
 def sometool(...):
     val1 = interrupt({...})
@@ -164,7 +164,7 @@ def sometool(...):
 ```
 
 **여러 interrupt가 동시에 발생한 경우 (tool 병렬 호출)**
-```
+```python
 result["__interrupt__"]
 ->
 
@@ -201,7 +201,7 @@ Durability Mode:
 
 
 **사용 예시**
-```
+```python
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.sqlite import SqliteSaver
 
@@ -221,7 +221,7 @@ graph.invoke(state, config)
 ```
 
 **Checkpoint 현재 state 조회**
-```
+```python
 snapshot = graph.get_state(
     {"configurable": {"thread_id": "pipeline-1"}}
 )
@@ -230,7 +230,7 @@ print(snapshot.values) ## state
 ```
 
 **특정 step부터 시작 (Time Travel)**
-```
+```python
 ## 실행 history 조회
 history = graph.get_state_history(config)
 
@@ -263,7 +263,7 @@ output = graph.invoke(None, target.config)
 ```
 
 **Durability Mode**
-```
+```python
 mode="exit" # "async", "sync", "exit
 graph.invoke(state, config, durability=mode)
 ```
@@ -281,7 +281,7 @@ sync   0.165s  누적 체크포인트 수=100
 - Context를 통해 조회 맥락 구분 (ex. 사용자)
 
 **Tool에서 Store 접근 방법**
-```
+```python
 from langgraph.store.base import BaseStore
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain.tools import ToolRuntime
@@ -316,7 +316,7 @@ agent = create_agent(... context=Context(store1=...))
 ```
 
 **Store 사용 예시 (get, search)**
-```
+```python
 store = InMemoryStore()
 
 # store.put(namespace, key, value, index=None, *, ttl=None)
@@ -339,7 +339,7 @@ for item in store.search(("users", "kim")):
 ```
 
 **Semantic 검색**
-```
+```python
 from langchain_core.embeddings import Embeddings
 
 store = InMemoryStore(
