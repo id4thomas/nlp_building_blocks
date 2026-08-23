@@ -6,6 +6,7 @@ NLP 및 AI 관련 실험 및 연구 스터디 모음입니다.
 
 | 폴더명 | Description |
 | :--- | :--- |
+| [2608-02-langgraph-features](./2026/2608-02-langgraph-features/) | langchain/langgraph의 다양한 기능들 테스트 |
 | [2608-01-multi-agents-pattern](./2026/2608-01-multi-agents-pattern) | 멀티 에이전트 패턴(Multi-Agent Design Patterns) 및 워크플로우 연구/실험 |
 | [2606-01-datadog-tracing](./2026/2606-01-datadog-tracing) | Datadog을 활용한 LLM Observability 및 Tracing 실습 |
 | [2604-01-vllm-bench](./2026/2604-01-vllm-bench) | vLLM 처리량(Throughput) 및 성능 벤치마크 계산 실험 |

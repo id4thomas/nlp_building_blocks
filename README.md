@@ -1,21 +1,12 @@
 # nlp_building_blocks
 Studying NLP one by one
 
-## Current Workspace
-### [Experiment] 2602-01-agents
-Testing various agent & tracing frameworks ([folder](./study_experiments/2026/2602-01-agents/))
-- LLM Client & Agent declaration
-- (Remote) MCP Server
-- Agent invocation & streaming
-- LLM Observability & Tracing
+| folder | description |
+| --- | --- |
+| [projects](./projects/) | 프로젝트 단위의 실험 |
+| [study_experiments](./study_experiments/) | 작은 단위의 실험 모음 |
+| [study_resources](./study_resources/) | 공부 자료 모음 |
 
-[Tested Agent Frameworks]
-- [Langchain/LangGraph](./study_experiments/2026/2602-01-agents/agents/langchain/)
-- [PydanticAI](./study_experiments/2026/2602-01-agents/agents/pydanticai/)
-- [MS Agent Framework](./study_experiments/2026/2602-01-agents/agents/ms-agent/)
-- [Google ADK](./study_experiments/2026/2602-01-agents/agents/google-adk/)
-- [OpenAI Agents](./study_experiments/2026/2602-01-agents/agents/openai-agents/)
-
-[Tested Observability Frameworks]
-- [MLflow Tracing](./study_experiments/2026/2602-01-agents/tracing/mlflow-tracing/)
-- [Arize Phoenix](./study_experiments/2026/2602-01-agents/tracing/arize-phoenix/)
+참고사항
+- projects에서 작업하다 커지면 별개의 레포로 분리
+- 주로 `study_experiments` 폴더에 작업
