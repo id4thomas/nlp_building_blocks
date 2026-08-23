@@ -7,6 +7,16 @@ LangGraph (LangChain) 쪽 기능들을 테스트 한다
 | Interrupt & Resume | `interrupt`, `Command(resume=...)`로 직접 HITL 구현 | [2-interrupt-resume](./2-interrupt-resume.ipynb) |
 | Persistence | `Checkpointer (Saver)`와 `Store` 구현체로 영속성 테스트 | [3_1-persistence-checkpointer](./3_1-persistence-checkpointer.ipynb), [3_2-persistence-store](./3_2-persistence-store.ipynb) |
 | Middleware | 실행 중간에 hook 걸어서 middleware 실행 | [4-middleware](./4-middleware.ipynb) |
+| Durable Execution | 죽어도 이어서 실행을 보장 | [5-durable-execution](./5-durable-execution.ipynb) |
+
+## 목차
+- [1. HITL (Human in the Loop) Middleware](#1-hitl-human-in-the-loop-middleware)
+- [2. Interrupt & Resume](#2-interrupt--resume)
+- [3. Persistence](#3-persistence)
+    - [3-1. Checkpointer](#3-1-checkpointer)
+    - [3-2. Store](#3-2-store)
+- [4. Middleware](#4-middleware)
+- [5. Durable Execution](#5-durable-execution)
 
 ## 1. HITL (Human in the Loop) Middleware
 `HumanInTheLoopMiddleware`를 통해 사람고 상호작용
@@ -449,4 +459,83 @@ def guardrail(state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
         }
     return None
 
+```
+
+
+## 5. Durable Execution
+Checkpointer 위에서 "중간에 죽어도 이어서 실행"을 보장
+- 재시도 기준은 '노드' (완료된 노드 스킵, 실패한 노드 처음부터 실행)
+
+
+| 도구 | 유즈케이스 |
+| --- | --- |
+| `graph.invoke(None, config)` | 마지막 체크포인트부터 재개 |
+| `RetryPolicy` | 노드 단위 자동 재시도 |
+| `CachePolicy` + `compile(cache=...)` | 같은 입력이면 노드 재실행 생략 |
+| `durability` | 체크포인트 저장 시점 (`"exit"`/`"async"`/`"sync"`) |
+| `recursion_limit` | super-step 상한 (무한루프 차단) |
+
+**일반 재시도**
+```python
+graph = builder.compile(checkpointer=InMemorySaver())
+config = {"configurable": {"thread_id": "order-1"}}
+
+try:
+    graph.invoke({"log": []}, config)  # charge 노드에서 실패
+except RuntimeError as e:
+    print(graph.get_state(config).values) # {'log': ['재고 확보']}
+    print(graph.get_state(config).next)   # ('charge',)
+
+# 입력을 None으로 주면 마지막 체크포인트부터 이어서 실행
+graph.invoke(None, config)
+```
+
+**`RetryPolicy` (노드 단위 재시도)**
+- add_node 시점에 재시도 규칙 정의 (그래프 단위는 x)
+- `stream_mode="updates"`로 스트리밍할 때 chunk는 1개만 발생 (동일한 Task)
+```python
+from langgraph.types import RetryPolicy
+
+builder.add_node(
+    "flaky",
+    flaky,
+    retry_policy=RetryPolicy(max_attempts=5, initial_interval=0.05, retry_on=ConnectionError),
+)
+...
+
+for chunk in graph.stream({"result": ""}, stream_mode="updates"):
+    print("[stream]", chunk)
+```
+
+**`CachePolicy` (같은 입력이면 재실행 생략)**
+- 노드 단위, 그래프 단위 가능
+```python
+from langgraph.cache.memory import InMemoryCache
+from langgraph.types import CachePolicy
+
+builder.add_node("embed", embed, cache_policy=CachePolicy(ttl=60))
+graph = builder.compile(cache=InMemoryCache())
+
+-> 1회차: 0.502s (실제 실행 횟수=1)
+   2회차: 0.001s (실제 실행 횟수=1)
+```
+
+**`durability`와의 관계**
+- graph.invoke시 durability `async` (기본), `sync`, `exit` 가능
+- `exit`은 체크포인트가 남지 않아 time travel 불가
+```python
+graph.invoke(state, config, durability="sync") # "exit", "async"(기본값), "sync"
+
+-> 3개 노드 중 마지막에서 실패한 경우
+exit  -> next=('step3',) 누적 체크포인트=1
+async -> next=('step3',) 누적 체크포인트=4
+sync  -> next=('step3',) 누적 체크포인트=4
+```
+
+**`recursion_limit` (무한 루프 차단)**
+- super-step 수의 상한, 초과하면 `GraphRecursionError`
+- 에이전트의 모델 호출 횟수 제한은 `ModelCallLimitMiddleware`가 더 직관적
+```python
+graph.invoke({"n": 0}, {"recursion_limit": 10})
+# GraphRecursionError: Recursion limit of 10 reached without hitting a stop condition...
 ```
