@@ -1,0 +1,18 @@
+{
+    "llm.system": "openai",
+    "input.value": "{\"messages\": [{\"role\": \"user\", \"content\": \"안녕하세요\"}], \"model\": \"Qwen3.5-35B-A3B\"}",
+    "input.mime_type": "application/json",
+    "output.value": "{\"id\":\"chatcmpl-92a1fb9148bf9643\",\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"logprobs\":null,\"message\":{\"content\":\"안녕하세요! 반갑습니다. 오늘 어떤 도움이 필요하신가요? 궁금한 점이 있거나 대화하고 싶은 주제가 있다면 언제든 말씀해 주세요!\",\"refusal\":null,\"role\":\"assistant\",\"annotations\":null,\"audio\":null,\"function_call\":null,\"tool_calls\":[],\"reasoning\":null},\"stop_reason\":null,\"token_ids\":null}],\"created\":1773723596,\"model\":\"Qwen3.5-35B-A3B\",\"object\":\"chat.completion\",\"service_tier\":null,\"system_fingerprint\":null,\"usage\":{\"completion_tokens\":33,\"prompt_tokens\":15,\"total_tokens\":48,\"prompt_tokens_details\":null},\"prompt_logprobs\":null,\"prompt_token_ids\":null,\"kv_transfer_params\":null}",
+    "output.mime_type": "application/json",
+    "tag.tags": ("config:mask"),
+    "llm.invocation_parameters": "{\"model\": \"Qwen3.5-35B-A3B\"}",
+    "llm.input_messages.0.message.role": "user",
+    "llm.input_messages.0.message.content": "안녕하세요",
+    "llm.model_name": "Qwen3.5-35B-A3B",
+    "llm.token_count.total": 48,
+    "llm.token_count.prompt": 15,
+    "llm.token_count.completion": 33,
+    "llm.output_messages.0.message.role": "assistant",
+    "llm.output_messages.0.message.content": "안녕하세요! 반갑습니다. 오늘 어떤 도움이 필요하신가요? 궁금한 점이 있거나 대화하고 싶은 주제가 있다면 언제든 말씀해 주세요!",
+    "openinference.span.kind": "LLM"
+}

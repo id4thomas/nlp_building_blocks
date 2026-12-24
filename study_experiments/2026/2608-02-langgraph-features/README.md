@@ -8,6 +8,7 @@ LangGraph (LangChain) 쪽 기능들을 테스트 한다
 | Persistence | `Checkpointer (Saver)`와 `Store` 구현체로 영속성 테스트 | [3_1-persistence-checkpointer](./3_1-persistence-checkpointer.ipynb), [3_2-persistence-store](./3_2-persistence-store.ipynb) |
 | Middleware | 실행 중간에 hook 걸어서 middleware 실행 | [4-middleware](./4-middleware.ipynb) |
 | Durable Execution | 죽어도 이어서 실행을 보장 | [5-durable-execution](./5-durable-execution.ipynb) |
+| Streaming | `stream_mode`별로 실행 중간 산출물 받기 | [6-streaming](./6-streaming.ipynb) |
 
 ## 목차
 - [1. HITL (Human in the Loop) Middleware](#1-hitl-human-in-the-loop-middleware)
@@ -17,6 +18,7 @@ LangGraph (LangChain) 쪽 기능들을 테스트 한다
     - [3-2. Store](#3-2-store)
 - [4. Middleware](#4-middleware)
 - [5. Durable Execution](#5-durable-execution)
+- [6. Streaming](#6-streaming)
 
 ## 1. HITL (Human in the Loop) Middleware
 `HumanInTheLoopMiddleware`를 통해 사람고 상호작용
@@ -539,3 +541,74 @@ sync  -> next=('step3',) 누적 체크포인트=4
 graph.invoke({"n": 0}, {"recursion_limit": 10})
 # GraphRecursionError: Recursion limit of 10 reached without hitting a stop condition...
 ```
+
+## 6. Streaming
+그래프 실행 중간 결과물을 스트리밍 받기
+- `graph.stream(..., stream_mode=...)
+
+| mode | yield 대상 |
+| --- | --- |
+| `values` | 매 step 이후의 전체 state |
+| `updates` | 각 노드가 만든 변경분만 (`{노드명: 반환값}`) |
+| `messages` | LLM 토큰 청크 + metadata 튜플 |
+| `custom` | `get_stream_writer()`로 직접 write한 값 |
+| `debug` / `tasks` / `checkpoints` | task 시작·종료, 체크포인트 스냅샷 |
+
+**여러 모드 동시 사용**
+- 리스트로 주면 `(mode, chunk)` 튜플로 나옴
+```python
+for mode, chunk in agent.stream(query, stream_mode=["updates", "custom", "messages"]):
+    ...
+```
+
+**`messages` (토큰 스트리밍)**
+- `(message_chunk, metadata)` 튜플, `metadata["langgraph_node"] / ["tags"]`로 출처 구분
+- tool 호출 인자도 `chunk.tool_call_chunks`로 조각조각 옴
+```python
+for chunk, metadata in agent.stream(query, stream_mode="messages"):
+    print(chunk.content, metadata["langgraph_node"])
+
+-> [{'name': 'get_weather', 'args': None, 'index': 0, ...}]
+   [{'name': None, 'args': '{"city": "', 'index': 0, ...}]
+```
+
+**LLM별 필터링**
+- `with_config(tags=[...])`로 표시해두고 metadata의 tags로 거름
+- `TAG_NOSTREAM`(`"nostream"`)을 붙이면 그 호출은 `messages`에 아예 안 나옴
+```python
+from langgraph.constants import TAG_NOSTREAM
+
+silent = model.with_config(tags=[TAG_NOSTREAM])
+```
+
+**`custom` (tool 진행률)**
+- `get_stream_writer`를 통해 tool 내부 상황을 직접 스트리밍
+```python
+from langgraph.config import get_stream_writer
+
+@tool
+def crawl_pages(topic: str) -> str:
+    writer = get_stream_writer()
+    writer({"progress": f"{topic} 1/3 페이지 수집 중"})
+```
+
+**subgraph**
+- 기본은 부모 이벤트만, `subgraphs=True`면 `(namespace, chunk)`
+- len(namespace)가 현재 depth
+```python
+for ns, chunk in graph.stream(state, stream_mode="updates", subgraphs=True):
+    print(ns, chunk)
+
+-> ('writer:9db9ee26-...',) {'draft': {'draft': '스트리밍 초안'}}
+   () {'writer': {...}}
+```
+- namespace는 각 레벨의 `"노드명:task_id"`가 쌓인 튜플 -> `len(ns)`가 depth, 최상위는 `()`
+```python
+depth=2 path=['outer', 'mid'] -> {'inner_a': {'draft': 'x a'}}
+depth=1 path=['outer']        -> {'mid': {...}}
+depth=0 path=[]               -> {'outer': {...}}
+```
+
+**기타**
+- 중단이 발생하면 스트림 마지막에 `__interrupt__` 청크
+- async는 `astream`, LangChain 컴포넌트 단위 이벤트는 `astream_events`
