@@ -1,0 +1,455 @@
+{
+  "trace_id": "6b2d58a50000000099074cb62283e125",
+  "run_id": "9b62961f",
+  "spans": [
+    {
+      "span_id": "1514067100686323393",
+      "parent_id": "undefined",
+      "name": "weather_agent",
+      "span_kind": "agent",
+      "status": "ok",
+      "start_ns": 1798133925906465112,
+      "model_name": null,
+      "input": {
+        "value": "{\"messages\": [\"('user', 'Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.')\"]}"
+      },
+      "output": {
+        "value": "{\"messages\": [[\"user\", \"Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.\"], [\"assistant\", \"\"], \"Seoul: 28C\", [\"assistant\", \"\"], \"Tokyo: 31C\", [\"assistant\", \"\"], \"3.0\", [\"assistant\", \"The current temperatures are:\\n\\n- **Seoul:** 28 °C  \\n- **Tokyo:** 31 °C  \\n\\nThe temperature difference (Tokyo – Seoul) is **3 °C**.\"]]}"
+      },
+      "metrics": null,
+      "duration_ms": 13160.870608,
+      "children": [
+        {
+          "span_id": "11848360290451549982",
+          "parent_id": "1514067100686323393",
+          "name": "model",
+          "span_kind": "task",
+          "status": "ok",
+          "start_ns": 1798133925909501502,
+          "model_name": null,
+          "input": {
+            "value": "{\"messages\": [[\"user\", \"Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.\"]]}"
+          },
+          "output": {
+            "value": "{\"messages\": [[\"assistant\", \"\"]]}"
+          },
+          "metrics": null,
+          "duration_ms": 3392.29802,
+          "children": [
+            {
+              "span_id": "14192742415234053018",
+              "parent_id": "11848360290451549982",
+              "name": "langchain_openai.chat_models.base.ChatOpenAI",
+              "span_kind": "llm",
+              "status": "ok",
+              "start_ns": 1798133925909674686,
+              "model_name": "free",
+              "input": {
+                "value": "Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.",
+                "messages": [
+                  {
+                    "content": "Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.",
+                    "role": "user"
+                  }
+                ]
+              },
+              "output": {
+                "value": "{\"tool_calls\":[{\"arguments\":{\"city\":\"Seoul\"},\"name\":\"get_weather\",\"tool_id\":\"call-157e74b4-0a6e-4bf7-8f26-9a7d3dcbd805\",\"type\":\"\"}]}",
+                "messages": [
+                  {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "name": "get_weather",
+                        "arguments": {
+                          "city": "Seoul"
+                        },
+                        "tool_id": "call-157e74b4-0a6e-4bf7-8f26-9a7d3dcbd805"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "metrics": {
+                "input_tokens": 407,
+                "input_tokens_for_role_user": 407,
+                "non_cached_input_tokens": 407,
+                "num_evaluations_errored": 0,
+                "num_evaluations_failed": 0,
+                "num_evaluations_passed": 0,
+                "num_evaluations_without_assessment": 0,
+                "output_size": 132,
+                "output_tokens": 130,
+                "output_tokens_for_role_tool_call": 130,
+                "prompt_cache_hit_rate": 0,
+                "total_tokens": 537
+              },
+              "duration_ms": 3391.761236,
+              "children": []
+            }
+          ]
+        },
+        {
+          "span_id": "2552489765511432341",
+          "parent_id": "1514067100686323393",
+          "name": "tools",
+          "span_kind": "task",
+          "status": "ok",
+          "start_ns": 1798133929302247699,
+          "model_name": null,
+          "input": {
+            "value": "{\"messages\": [[\"user\", \"Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.\"], [\"assistant\", \"\"]]}"
+          },
+          "output": {
+            "value": "{\"messages\": [\"Seoul: 28C\"]}"
+          },
+          "metrics": null,
+          "duration_ms": 1.939828,
+          "children": [
+            {
+              "span_id": "11543299760202486324",
+              "parent_id": "2552489765511432341",
+              "name": "get_weather",
+              "span_kind": "tool",
+              "status": "ok",
+              "start_ns": 1798133929302742356,
+              "model_name": null,
+              "input": {
+                "value": "{\"args\": {\"city\": \"Seoul\"}, \"id\": \"call-157e74b4-0a6e-4bf7-8f26-9a7d3dcbd805\", \"name\": \"get_weather\", \"type\": \"tool_call\"}"
+              },
+              "output": {
+                "value": "Seoul: 28C"
+              },
+              "metrics": {
+                "output_size": 10
+              },
+              "duration_ms": 1.009794,
+              "children": []
+            }
+          ]
+        },
+        {
+          "span_id": "16777257390306614353",
+          "parent_id": "1514067100686323393",
+          "name": "model",
+          "span_kind": "task",
+          "status": "ok",
+          "start_ns": 1798133929304388487,
+          "model_name": null,
+          "input": {
+            "value": "{\"messages\": [[\"user\", \"Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.\"], [\"assistant\", \"\"], \"Seoul: 28C\"]}"
+          },
+          "output": {
+            "value": "{\"messages\": [[\"assistant\", \"\"]]}"
+          },
+          "metrics": null,
+          "duration_ms": 1715.904235,
+          "children": [
+            {
+              "span_id": "2699964817961481661",
+              "parent_id": "16777257390306614353",
+              "name": "langchain_openai.chat_models.base.ChatOpenAI",
+              "span_kind": "llm",
+              "status": "ok",
+              "start_ns": 1798133929304498088,
+              "model_name": "free",
+              "input": {
+                "value": "Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.",
+                "messages": [
+                  {
+                    "content": "Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.",
+                    "role": "user"
+                  },
+                  {
+                    "role": "assistant"
+                  },
+                  {
+                    "content": "Seoul: 28C"
+                  }
+                ]
+              },
+              "output": {
+                "value": "{\"tool_calls\":[{\"arguments\":{\"city\":\"Tokyo\"},\"name\":\"get_weather\",\"tool_id\":\"call_2ea1b087ad3d4c21a81b1554\",\"type\":\"\"}]}",
+                "messages": [
+                  {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "name": "get_weather",
+                        "arguments": {
+                          "city": "Tokyo"
+                        },
+                        "tool_id": "call_2ea1b087ad3d4c21a81b1554"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "metrics": {
+                "input_tokens": 253,
+                "input_tokens_for_role_other": 28,
+                "input_tokens_for_role_user": 225,
+                "non_cached_input_tokens": 253,
+                "num_evaluations_errored": 0,
+                "num_evaluations_failed": 0,
+                "num_evaluations_passed": 0,
+                "num_evaluations_without_assessment": 0,
+                "output_size": 120,
+                "output_tokens": 11,
+                "output_tokens_for_role_tool_call": 11,
+                "prompt_cache_hit_rate": 0,
+                "total_tokens": 264
+              },
+              "duration_ms": 1715.434681,
+              "children": []
+            }
+          ]
+        },
+        {
+          "span_id": "7340763565800285459",
+          "parent_id": "1514067100686323393",
+          "name": "tools",
+          "span_kind": "task",
+          "status": "ok",
+          "start_ns": 1798133931020611906,
+          "model_name": null,
+          "input": {
+            "value": "{\"messages\": [[\"user\", \"Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.\"], [\"assistant\", \"\"], \"Seoul: 28C\", [\"assistant\", \"\"]]}"
+          },
+          "output": {
+            "value": "{\"messages\": [\"Tokyo: 31C\"]}"
+          },
+          "metrics": null,
+          "duration_ms": 1.842308,
+          "children": [
+            {
+              "span_id": "14466024131170575071",
+              "parent_id": "7340763565800285459",
+              "name": "get_weather",
+              "span_kind": "tool",
+              "status": "ok",
+              "start_ns": 1798133931021003891,
+              "model_name": null,
+              "input": {
+                "value": "{\"args\": {\"city\": \"Tokyo\"}, \"id\": \"call_2ea1b087ad3d4c21a81b1554\", \"name\": \"get_weather\", \"type\": \"tool_call\"}"
+              },
+              "output": {
+                "value": "Tokyo: 31C"
+              },
+              "metrics": {
+                "output_size": 10
+              },
+              "duration_ms": 0.99325,
+              "children": []
+            }
+          ]
+        },
+        {
+          "span_id": "10736851534517860208",
+          "parent_id": "1514067100686323393",
+          "name": "model",
+          "span_kind": "task",
+          "status": "ok",
+          "start_ns": 1798133931022679862,
+          "model_name": null,
+          "input": {
+            "value": "{\"messages\": [[\"user\", \"Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.\"], [\"assistant\", \"\"], \"Seoul: 28C\", [\"assistant\", \"\"], \"Tokyo: 31C\"]}"
+          },
+          "output": {
+            "value": "{\"messages\": [[\"assistant\", \"\"]]}"
+          },
+          "metrics": null,
+          "duration_ms": 5284.378039,
+          "children": [
+            {
+              "span_id": "13998574128252171547",
+              "parent_id": "10736851534517860208",
+              "name": "langchain_openai.chat_models.base.ChatOpenAI",
+              "span_kind": "llm",
+              "status": "ok",
+              "start_ns": 1798133931022802839,
+              "model_name": "free",
+              "input": {
+                "value": "Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.",
+                "messages": [
+                  {
+                    "content": "Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.",
+                    "role": "user"
+                  },
+                  {
+                    "role": "assistant"
+                  },
+                  {
+                    "content": "Seoul: 28C"
+                  },
+                  {
+                    "role": "assistant"
+                  },
+                  {
+                    "content": "Tokyo: 31C"
+                  }
+                ]
+              },
+              "output": {
+                "value": "{\"tool_calls\":[{\"arguments\":{\"a\":31,\"b\":28,\"op\":\"sub\"},\"name\":\"calculate\",\"tool_id\":\"call_937f47038f8b4efbb9e88d64\",\"type\":\"\"}]}",
+                "messages": [
+                  {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "name": "calculate",
+                        "arguments": {
+                          "a": 31,
+                          "b": 28,
+                          "op": "sub"
+                        },
+                        "tool_id": "call_937f47038f8b4efbb9e88d64"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "metrics": {
+                "input_tokens": 272,
+                "input_tokens_for_role_other": 54,
+                "input_tokens_for_role_user": 218,
+                "non_cached_input_tokens": 272,
+                "num_evaluations_errored": 0,
+                "num_evaluations_failed": 0,
+                "num_evaluations_passed": 0,
+                "num_evaluations_without_assessment": 0,
+                "output_size": 128,
+                "output_tokens": 129,
+                "output_tokens_for_role_tool_call": 129,
+                "prompt_cache_hit_rate": 0,
+                "total_tokens": 401
+              },
+              "duration_ms": 5283.884341,
+              "children": []
+            }
+          ]
+        },
+        {
+          "span_id": "14004287623392388974",
+          "parent_id": "1514067100686323393",
+          "name": "tools",
+          "span_kind": "task",
+          "status": "ok",
+          "start_ns": 1798133936307358622,
+          "model_name": null,
+          "input": {
+            "value": "{\"messages\": [[\"user\", \"Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.\"], [\"assistant\", \"\"], \"Seoul: 28C\", [\"assistant\", \"\"], \"Tokyo: 31C\", [\"assistant\", \"\"]]}"
+          },
+          "output": {
+            "value": "{\"messages\": [\"3.0\"]}"
+          },
+          "metrics": null,
+          "duration_ms": 2.049396,
+          "children": [
+            {
+              "span_id": "14816769817176269905",
+              "parent_id": "14004287623392388974",
+              "name": "calculate",
+              "span_kind": "tool",
+              "status": "ok",
+              "start_ns": 1798133936307759231,
+              "model_name": null,
+              "input": {
+                "value": "{\"args\": {\"a\": \"31\", \"b\": \"28\", \"op\": \"sub\"}, \"id\": \"call_937f47038f8b4efbb9e88d64\", \"name\": \"calculate\", \"type\": \"tool_call\"}"
+              },
+              "output": {
+                "value": "3.0"
+              },
+              "metrics": {
+                "output_size": 3
+              },
+              "duration_ms": 1.145762,
+              "children": []
+            }
+          ]
+        },
+        {
+          "span_id": "14841724761514680100",
+          "parent_id": "1514067100686323393",
+          "name": "model",
+          "span_kind": "task",
+          "status": "ok",
+          "start_ns": 1798133936309619459,
+          "model_name": null,
+          "input": {
+            "value": "{\"messages\": [[\"user\", \"Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.\"], [\"assistant\", \"\"], \"Seoul: 28C\", [\"assistant\", \"\"], \"Tokyo: 31C\", [\"assistant\", \"\"], \"3.0\"]}"
+          },
+          "output": {
+            "value": "{\"messages\": [[\"assistant\", \"The current temperatures are:\\n\\n- **Seoul:** 28 °C  \\n- **Tokyo:** 31 °C  \\n\\nThe temperature difference (Tokyo – Seoul) is **3 °C**.\"]]}"
+          },
+          "metrics": null,
+          "duration_ms": 2757.316277,
+          "children": [
+            {
+              "span_id": "1681126203317722175",
+              "parent_id": "14841724761514680100",
+              "name": "langchain_openai.chat_models.base.ChatOpenAI",
+              "span_kind": "llm",
+              "status": "ok",
+              "start_ns": 1798133936309734899,
+              "model_name": "free",
+              "input": {
+                "value": "Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.",
+                "messages": [
+                  {
+                    "content": "Use the tools: get the weather of Seoul and Tokyo, then calculate the temperature difference.",
+                    "role": "user"
+                  },
+                  {
+                    "role": "assistant"
+                  },
+                  {
+                    "content": "Seoul: 28C"
+                  },
+                  {
+                    "role": "assistant"
+                  },
+                  {
+                    "content": "Tokyo: 31C"
+                  },
+                  {
+                    "role": "assistant"
+                  },
+                  {
+                    "content": "3.0"
+                  }
+                ]
+              },
+              "output": {
+                "value": "The current temperatures are:\n\n- **Seoul:** 28 °C  \n- **Tokyo:** 31 °C  \n\nThe temperature difference (Tokyo – Seoul) is **3 °C**.",
+                "messages": [
+                  {
+                    "content": "The current temperatures are:\n\n- **Seoul:** 28 °C  \n- **Tokyo:** 31 °C  \n\nThe temperature difference (Tokyo – Seoul) is **3 °C**.",
+                    "role": "assistant"
+                  }
+                ]
+              },
+              "metrics": {
+                "input_tokens": 569,
+                "input_tokens_for_role_other": 128,
+                "input_tokens_for_role_user": 441,
+                "non_cached_input_tokens": 569,
+                "num_evaluations_errored": 0,
+                "num_evaluations_failed": 0,
+                "num_evaluations_passed": 0,
+                "num_evaluations_without_assessment": 0,
+                "output_size": 144,
+                "output_tokens": 79,
+                "output_tokens_for_role_assistant": 79,
+                "prompt_cache_hit_rate": 0,
+                "total_tokens": 648
+              },
+              "duration_ms": 2756.793764,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

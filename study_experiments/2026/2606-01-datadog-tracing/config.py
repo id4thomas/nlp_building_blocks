@@ -9,6 +9,7 @@ class TracingConfig(BaseModel):
     app: str | None = None
     site: str | None = None
     api_key: str | None = None
+    app_key: str | None = None
 
 class LLMConfig(BaseModel):
     base_url: str
